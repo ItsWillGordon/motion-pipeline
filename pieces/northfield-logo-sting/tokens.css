@@ -1,0 +1,17 @@
+/* Generated from clients/northfield/motion.json by tools/tokens.mjs. Edit the client file, then run: node tools/tokens.mjs emit <piece-dir> */
+:root {
+  --colour-ground: #24272B;
+  --colour-light: #E6E8EB;
+  --colour-accent: #D9622B;
+  --duration-quick: 150ms;
+  --duration-base: 300ms;
+  --duration-slow: 600ms;
+  --easing-enter: cubic-bezier(0, 0, 0.58, 1);
+  --easing-exit: cubic-bezier(0.42, 0, 1, 1);
+  --easing-move: cubic-bezier(0.42, 0, 0.58, 1);
+  --easing-linear: linear;
+  --distance-short: 0.02;
+  --distance-long: 0.1;
+  --stagger: 80ms;
+  --hold-minimum: 1000ms;
+}

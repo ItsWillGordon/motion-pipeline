@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Northfield Studio logo sting</title>
+<!-- Demo piece for a fictional brand. Shapes are plain HTML and CSS, the type is a font already on the machine,
+     and every colour, duration, easing and distance comes from tokens.css (generated from clients/northfield/motion.json).
+     The brand-fonts block below is written by tools/tokens.mjs. -->
+<link rel="stylesheet" href="tokens.css">
+<style id="brand-fonts">
+  /* Written by tools/tokens.mjs from the client's motion tokens. Fonts installed on this machine only. */
+  @font-face { font-family: "Brand Sans"; font-weight: 400; src: local("Helvetica Neue"), local("Arial"), local("Liberation Sans"), local("DejaVu Sans"); }
+  @font-face { font-family: "Brand Sans"; font-weight: 700; src: local("Helvetica Neue Bold"), local("Arial Bold"), local("Liberation Sans Bold"), local("DejaVu Sans Bold"); }
+</style>
+<style>
+  html, body { margin: 0; width: 1920px; height: 1080px; background: var(--colour-ground); overflow: hidden; }
+  #root { position: relative; width: 1920px; height: 1080px; background: var(--colour-ground); font-family: "Brand Sans"; }
+  #field { position: absolute; left: 340px; top: 380px; width: 320px; height: 320px; background: var(--colour-light); }
+  #marker { position: absolute; left: 610px; top: 330px; width: 100px; height: 100px; background: var(--colour-accent); }
+  .line { position: absolute; left: 760px; height: 180px; overflow: hidden; }
+  #line-1 { top: 362px; }
+  #line-2 { top: 538px; }
+  .word { display: block; font-size: 168px; line-height: 180px; color: var(--colour-light); white-space: nowrap; }
+  #word-1 { font-weight: 700; }
+  #word-2 { font-weight: 400; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-no-timeline data-width="1920" data-height="1080" data-duration="5">
+  <div id="field" class="clip" data-start="0" data-duration="5"></div>
+  <div id="marker" class="clip" data-start="0" data-duration="5"></div>
+  <div id="line-1" class="line clip" data-layout-allow-overflow data-start="0" data-duration="5"><span id="word-1" class="word">Northfield</span></div>
+  <div id="line-2" class="line clip" data-layout-allow-overflow data-start="0" data-duration="5"><span id="word-2" class="word">Studio</span></div>
+</div>
+<script>
+  // Web Animations, paused: the renderer seeks them frame by frame, so nothing here depends on wall-clock time.
+  const css = getComputedStyle(document.documentElement);
+  const num = name => parseFloat(css.getPropertyValue(name));
+  const ease = name => css.getPropertyValue("--easing-" + name).trim();
+  const shortSide = Math.min(1920, 1080);
+  const slow = num("--duration-slow"), base = num("--duration-base"), stagger = num("--stagger");
+  const long = Math.round(shortSide * num("--distance-long"));
+
+  // An entrance fills both ways so its start state shows from frame 0. An exit fills forwards only,
+  // so it does not override the entrance before its own start.
+  function animate(id, keyframes, at, duration, easing, fill = "both") {
+    document.getElementById(id).animate(keyframes, { delay: at, duration, easing, fill }).pause();
+  }
+
+  // Beat 1, scale: the field grows in.
+  let t = base;
+  animate("field", [{ opacity: 0, transform: "scale(0.8)" }, { opacity: 1, transform: "scale(1)" }], t, slow, ease("enter"));
+  // Beat 2, slide: the accent marker arrives from the north-east.
+  t += slow;
+  animate("marker", [{ opacity: 0, transform: `translate(${long}px, ${-long}px)` }, { opacity: 1, transform: "translate(0px, 0px)" }], t, slow, ease("enter"));
+  // Beat 3, slide: the two words rise from behind their lines, one stagger apart.
+  t += slow + base;
+  animate("word-1", [{ transform: "translateY(110%)" }, { transform: "translateY(0%)" }], t, slow, ease("enter"));
+  animate("word-2", [{ transform: "translateY(110%)" }, { transform: "translateY(0%)" }], t + stagger, slow, ease("enter"));
+  // Hold, at least the token minimum, then everything leaves on the exit curve.
+  t += stagger + slow + Math.max(num("--hold-minimum"), 1500);
+  animate("word-1", [{ transform: "translateY(0%)" }, { transform: "translateY(-110%)" }], t, slow, ease("exit"), "forwards");
+  animate("word-2", [{ transform: "translateY(0%)" }, { transform: "translateY(-110%)" }], t + stagger, slow, ease("exit"), "forwards");
+  animate("marker", [{ opacity: 1 }, { opacity: 0 }], t + base, base, ease("exit"), "forwards");
+  animate("field", [{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(0.8)" }], t + base, slow, ease("exit"), "forwards");
+</script>
+</body>
+</html>
