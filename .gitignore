@@ -1,0 +1,18 @@
+# Per-machine and generated files stay out of the repo.
+.claude/
+.DS_Store
+node_modules/
+.hyperframes/
+*.log
+*.tmp
+.env
+
+# Renders, QA reports, review files and version claims are local output. One demo render lives in docs/img.
+pieces/*/renders/
+pieces/*/versions/
+pieces/*/deliver/
+pieces/*/handoff/
+room/data.js
+demo-clips/
+motion.config.json
+.motion-install-approved
