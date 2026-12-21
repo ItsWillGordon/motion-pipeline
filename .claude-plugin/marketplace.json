@@ -1,0 +1,16 @@
+{
+  "name": "itswillgordon",
+  "owner": {
+    "name": "William Gordon"
+  },
+  "metadata": {
+    "description": "Claude Code plugins by William Gordon."
+  },
+  "plugins": [
+    {
+      "name": "motion-pipeline",
+      "source": "./",
+      "description": "HTML to video pipeline built on HyperFrames, with automatic QA gates and a review room where a person approves."
+    }
+  ]
+}

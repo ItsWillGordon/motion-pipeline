@@ -1,0 +1,27 @@
+{
+  "description": "motion-pipeline: inside a motion project, hold installs until the person has approved them by name, and after a cut remind that it still needs QA and a person's decision.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/guard-install.mjs\""
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/remind-qa.mjs\""
+          }
+        ]
+      }
+    ]
+  }
+}

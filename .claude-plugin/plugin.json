@@ -1,0 +1,22 @@
+{
+  "name": "motion-pipeline",
+  "version": "1.0.0",
+  "description": "HTML to video pipeline built on HyperFrames, with automatic QA gates: brief, per-client motion tokens, versioned renders, ffmpeg video QA, a licence gate and a local review room where a person approves.",
+  "author": {
+    "name": "William Gordon",
+    "url": "https://github.com/ItsWillGordon"
+  },
+  "homepage": "https://github.com/ItsWillGordon/motion-pipeline",
+  "repository": "https://github.com/ItsWillGordon/motion-pipeline",
+  "license": "UNLICENSED",
+  "keywords": [
+    "html-to-video",
+    "hyperframes",
+    "claude-code-plugin",
+    "motion-graphics",
+    "video-qa",
+    "ffmpeg",
+    "quality-gates",
+    "review"
+  ]
+}
