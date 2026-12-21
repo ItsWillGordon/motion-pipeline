@@ -1,10 +1,10 @@
 # HTML to video pipeline with automatic QA gates, built on HyperFrames
 
-motion-pipeline is a Claude Code plugin and an HTML to video pipeline: brief, motion tokens, HTML compositions rendered with HyperFrames, versioned renders, automatic video QA with ffmpeg, a licence check, and a review room where a person approves.
-
-![motion-pipeline, an HTML to video pipeline built on HyperFrames: four frames of a logo sting above the stages brief, tokens, compose, render, QA gates, licences and a person approving](docs/img/hero.svg)
-
 An AI assistant can build a motion piece quickly, and then there is a pile of renders nobody has checked. This plugin puts gates between the render and the send. Scripts measure spec, black and frozen frames, flashes, loudness and captions. A person judges everything else. A cut cannot be delivered until both have passed that exact file.
+
+![Four frames from the rendered demo logo sting: a grey square fades in, an orange marker arrives at its corner, and the words Northfield Studio rise beside it](docs/img/sting-frames.png)
+
+motion-pipeline is a Claude Code plugin and an HTML to video pipeline. It covers the brief, motion tokens, HTML compositions rendered with HyperFrames, versioned renders, automatic video QA with ffmpeg, a licence check, and a review room where a person approves.
 
 ## Try the video QA gates in two minutes
 
@@ -81,7 +81,7 @@ Northfield Studio and its client are fictional. Any resemblance to a real busine
 
 ![The Northfield Studio logo sting: a light square grows in, an orange marker slides to its corner, the two words rise, hold and leave](docs/img/northfield-logo-sting.gif)
 
-I cut it twice with HyperFrames 0.9.9 on a Mac with the network denied, and ran the gates on each cut against the other. Spec, black frames, frozen frames, flash safety and determinism passed. Loudness and captions were not run, because the piece has neither. This is the review room with those two cuts loaded:
+The demo was cut twice with HyperFrames 0.9.9 on a Mac with the network denied, and the gates were run on each cut against the other. Spec, black frames, frozen frames, flash safety and determinism passed. Loudness and captions were not run, because the piece has neither. This is the review room with those two cuts loaded:
 
 ![The review room page: a list of cuts, the video with frame stepping, the QA table, notes and the Approve and Ask for changes buttons](docs/img/review-room.png)
 
@@ -103,12 +103,12 @@ Rendering needs [HyperFrames](https://github.com/heygen-com/hyperframes), an ope
 
 [docs/setup.md](docs/setup.md) has every command, option and environment variable.
 
-## What went wrong along the way
+## Bugs that changed the design
 
-- **Renders with several workers were not repeatable.** Two one-worker renders matched on every frame I sampled, and multi-worker renders differed on text edges. Finals render with one worker.
-- **One person's name could end up on another person's cuts.** The author tag lived in the project folder, which was shared. It now lives in a per-machine file.
-- **Rendering one scene on its own came out blank.** The tool renders the root composition and hides the other scenes.
-- **The contact sheet stopped partway through a longer cut.** It now covers the whole cut.
+- Renders with several workers were not repeatable. Two one-worker renders matched on every frame I sampled, and multi-worker renders differed on text edges, so finals render with one worker.
+- The author tag lived in the project folder, which was shared, so one person's name could end up on another person's cuts. It now lives in a per-machine file.
+- Rendering one scene on its own came out blank. The tool renders the root composition and hides the other scenes.
+- The contact sheet stopped partway through a longer cut. It now covers the whole cut.
 
 ## Tests
 
@@ -120,12 +120,22 @@ The tests need ffmpeg and no network. They make synthetic clips and check that e
 
 ## Limits
 
-The flash gate approximates WCAG 2.3.1 by screen area and is not a Harding or PSE test. QA reports and review files are records, not locks: anyone with access to the files can write one, and an approval is tied to the video's SHA-256, so a changed file is no longer approved. The public copy has not yet been installed through the marketplace commands above, and its manifests were checked by hand against the spec. The tools here make no network calls of their own, but `npx` fetches HyperFrames from npm the first time and the renderer is a third-party tool that can make calls, so `tools/cut.mjs` turns off its update check and telemetry, refuses any font that is not declared from fonts on the machine, and throws a render away if the renderer reports a swapped or fetched font. Rendering was run on macOS only, and licence rows are a record of what someone read, not legal advice.
+The flash gate approximates WCAG 2.3.1 by screen area. It is not a Harding or PSE test.
+
+QA reports and review files are records, not locks. Anyone with access to the files can write one. An approval is tied to the video's SHA-256, so a changed file is no longer approved.
+
+The public copy has not yet been installed through the marketplace commands above. Its manifests were checked by hand against the spec.
+
+The tools here make no network calls of their own. `npx` fetches HyperFrames from npm the first time, and the renderer is a third-party tool that can make calls. So `tools/cut.mjs` turns off its update check and telemetry, refuses any font that is not declared from fonts on the machine, and throws a render away if the renderer reports a swapped or fetched font.
+
+Rendering was run on macOS only. Licence rows are a record of what someone read, not legal advice.
 
 ## How I built this
 
-I built this with Claude Code. The goal, the rules and the decisions along the way were mine, and so was the hands-on testing. Claude Code wrote most of the code and the tests to my direction.
+The goal, the gates and the decisions were mine. I built it with Claude Code, which wrote most of the code and the tests to my direction.
+
+Published as a snapshot on December 21, 2026. The private history is not included.
 
 ## Licence
 
-All rights reserved. The source is published to be read as part of my portfolio. You may install it and run it unmodified to evaluate it. Any other use, including commercial use, modification or redistribution, needs my permission. See [LICENSE](LICENSE).
+All rights reserved. The source is published to be read. You may install it and run it unmodified to evaluate it. Any other use, including commercial use, modification or redistribution, needs my permission. See [LICENSE](LICENSE).

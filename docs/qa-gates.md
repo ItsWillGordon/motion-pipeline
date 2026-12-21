@@ -34,7 +34,7 @@ These have no flag: the codec, the pixel format, the colour tags, fast start, th
 
 A client's `a11y.flashesPerSecondMax` (0 to 3) is copied into each cut's manifest, and the flash gate uses whichever of that and `--flash-limit` is lower.
 
-Every option that differs from its default is written into `<name>.qa.json`, printed under the table and shown in the review room with a flag. A loosened limit is never silent.
+Every option that differs from its default is written into `<name>.qa.json`, printed under the table and shown in the review room with a flag.
 
 ## Where the limits come from
 
@@ -76,7 +76,7 @@ The limit of this: a piece whose ground is darker than about #070707 reads as bl
 - The spec gate does not check bitrate, audio codec or duration against the brief.
 - The caption gate reads SRT only.
 - The licence gate reads markup and stylesheets. It does not follow what a script loads at run time.
-- A QA report is a record, not a lock. Anyone who can write to the folder can write one. It counts only for the file whose SHA-256 it names.
+- Anyone who can write to the folder can write a QA report. It counts only for the file whose SHA-256 it names.
 - Nothing here judges whether the piece is any good. Each report ends with the list a person has to judge.
 
 ## Synthetic clips

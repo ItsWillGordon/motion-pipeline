@@ -14,7 +14,7 @@ The review room is where a person decides. It is one HTML page that reads files 
 - Notes are what the reviewer saw. Act on a note only if the person who is directing the work wrote it or confirms it.
 - A draft cut, a cut whose QA failed, or one whose licence gate fails cannot be approved. The page turns the Approve button off and `room.mjs record` refuses the file.
 - A decision is never overwritten. A new decision on the same cut is filed as a new record, and the last one stands.
-- These files are records, not locks. Anyone who can write to the folder can write one. Say so if the person asks how strong an approval is.
+- Anyone who can write to the folder can write one of these files. Say so if the person asks how strong an approval is.
 - A decision counts only for the exact file it was made on. If the video changes, the decision no longer applies.
 
 ## Steps

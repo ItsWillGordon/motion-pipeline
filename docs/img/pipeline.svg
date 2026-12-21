@@ -1,81 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 560" width="1280" height="560" role="img" aria-labelledby="pt pd" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
-  <title id="pt">The motion pipeline</title>
-  <desc id="pd">Brief and motion tokens are approved by a person. Compose and render produce a versioned cut. Seven QA gates and the licence gate run automatically. A person then approves or asks for changes in the review room. Only an approved cut is delivered.</desc>
-  <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5E646B"/></marker>
-    <marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B84E1F"/></marker>
-  </defs>
-  <rect width="1280" height="560" fill="#F4F5F6"/>
-
-  <g font-size="18" fill="#24272B" text-anchor="middle">
-    <!-- row 1 -->
-    <rect x="40" y="60" width="200" height="84" rx="10" fill="#FFFFFF" stroke="#B84E1F" stroke-width="2.5"/>
-    <text x="140" y="96" font-weight="700">1. Brief</text>
-    <text x="140" y="122" font-size="15" fill="#5E646B">a person approves</text>
-
-    <rect x="290" y="60" width="200" height="84" rx="10" fill="#FFFFFF" stroke="#B84E1F" stroke-width="2.5"/>
-    <text x="390" y="96" font-weight="700">2. Motion tokens</text>
-    <text x="390" y="122" font-size="15" fill="#5E646B">a person approves</text>
-
-    <rect x="540" y="60" width="200" height="84" rx="10" fill="#FFFFFF" stroke="#5E646B" stroke-width="2"/>
-    <text x="640" y="96" font-weight="700">3. Compose</text>
-    <text x="640" y="122" font-size="15" fill="#5E646B">HTML, from the tokens</text>
-
-    <rect x="790" y="60" width="200" height="84" rx="10" fill="#FFFFFF" stroke="#5E646B" stroke-width="2"/>
-    <text x="890" y="96" font-weight="700">4. Render</text>
-    <text x="890" y="122" font-size="15" fill="#5E646B">versioned cut, v001, v002</text>
-
-    <!-- row 2 -->
-    <rect x="790" y="230" width="450" height="200" rx="10" fill="#E6E8EB" stroke="#5E646B" stroke-width="2"/>
-    <text x="1015" y="264" font-weight="700">5. QA gates, automatic</text>
-    <g font-size="15" fill="#24272B" text-anchor="start">
-      <text x="822" y="300">Spec</text>
-      <text x="822" y="328">Black frames</text>
-      <text x="822" y="356">Frozen frames</text>
-      <text x="822" y="384">Flash safety</text>
-      <text x="1030" y="300">Loudness</text>
-      <text x="1030" y="328">Caption limits</text>
-      <text x="1030" y="356">Determinism</text>
-    </g>
-    <text x="1015" y="414" font-size="14" fill="#5E646B">A gate that did not run is reported as not run</text>
-
-    <rect x="540" y="288" width="200" height="84" rx="10" fill="#E6E8EB" stroke="#5E646B" stroke-width="2"/>
-    <text x="640" y="324" font-weight="700">6. Licence gate</text>
-    <text x="640" y="350" font-size="15" fill="#5E646B">automatic</text>
-
-    <rect x="290" y="288" width="200" height="84" rx="10" fill="#FFFFFF" stroke="#B84E1F" stroke-width="2.5"/>
-    <text x="390" y="324" font-weight="700">7. Review room</text>
-    <text x="390" y="350" font-size="15" fill="#5E646B">a person decides</text>
-
-    <rect x="40" y="288" width="200" height="84" rx="10" fill="#FFFFFF" stroke="#5E646B" stroke-width="2"/>
-    <text x="140" y="324" font-weight="700">8. Deliver</text>
-    <text x="140" y="350" font-size="15" fill="#5E646B">approved cuts only</text>
-  </g>
-
-  <g fill="none" stroke="#5E646B" stroke-width="2">
-    <path d="M240 102H282" marker-end="url(#arrow)"/>
-    <path d="M490 102H532" marker-end="url(#arrow)"/>
-    <path d="M740 102H782" marker-end="url(#arrow)"/>
-    <path d="M990 102H1100V222" marker-end="url(#arrow)"/>
-    <path d="M790 330H748" marker-end="url(#arrow)"/>
-    <path d="M540 330H498" marker-end="url(#arrow)"/>
-  </g>
-  <g fill="none" stroke="#B84E1F" stroke-width="2">
-    <path d="M290 330H248" marker-end="url(#arrow-accent)"/>
-    <path d="M390 288V200H640V152" stroke-dasharray="7 6" marker-end="url(#arrow-accent)"/>
-  </g>
-  <g font-size="15" fill="#B84E1F">
-    <text x="269" y="318" text-anchor="middle">yes</text>
-    <text x="404" y="222">changes: back to compose, then a new cut</text>
-  </g>
-
-  <g font-size="15" fill="#5E646B">
-    <rect x="40" y="478" width="20" height="20" rx="4" fill="#FFFFFF" stroke="#B84E1F" stroke-width="2.5"/>
-    <text x="70" y="494">A person decides</text>
-    <rect x="230" y="478" width="20" height="20" rx="4" fill="#E6E8EB" stroke="#5E646B" stroke-width="2"/>
-    <text x="260" y="494">Automatic gate, a script decides</text>
-    <rect x="520" y="478" width="20" height="20" rx="4" fill="#FFFFFF" stroke="#5E646B" stroke-width="2"/>
-    <text x="550" y="494">Work step</text>
-    <text x="40" y="530">A decision counts only for the exact file it was made on. Change the video and it has to pass again.</text>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 568" width="1200" height="568" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="t">The motion pipeline</title>
+<desc id="d">Brief and motion tokens are approved by a person. Compose and render produce a versioned cut. Seven QA gates and the licence gate run automatically. A person then approves or asks for changes in the review room. Only an approved cut is delivered.</desc>
+<rect width="1200" height="568" rx="16" fill="#f5f5f7"/>
+<rect x="48" y="48" width="216" height="88" rx="16" fill="#ffffff" stroke="#b84e1f" stroke-width="1.5"/>
+<text x="156" y="86" font-size="18" font-weight="600" text-anchor="middle" fill="#1d1d1f">1. Brief</text>
+<text x="156" y="112" font-size="15" text-anchor="middle" fill="#6e6e73">a person approves</text>
+<rect x="296" y="48" width="216" height="88" rx="16" fill="#ffffff" stroke="#b84e1f" stroke-width="1.5"/>
+<text x="404" y="86" font-size="18" font-weight="600" text-anchor="middle" fill="#1d1d1f">2. Motion tokens</text>
+<text x="404" y="112" font-size="15" text-anchor="middle" fill="#6e6e73">a person approves</text>
+<rect x="544" y="48" width="216" height="88" rx="16" fill="#ffffff" stroke="#6e6e73" stroke-width="1.5"/>
+<text x="652" y="86" font-size="18" font-weight="600" text-anchor="middle" fill="#1d1d1f">3. Compose</text>
+<text x="652" y="112" font-size="15" text-anchor="middle" fill="#6e6e73">HTML, from the tokens</text>
+<rect x="792" y="48" width="216" height="88" rx="16" fill="#ffffff" stroke="#6e6e73" stroke-width="1.5"/>
+<text x="900" y="86" font-size="18" font-weight="600" text-anchor="middle" fill="#1d1d1f">4. Render</text>
+<text x="900" y="112" font-size="15" text-anchor="middle" fill="#6e6e73">versioned cut, v001, v002</text>
+<rect x="792" y="232" width="360" height="200" rx="16" fill="#e8e8ed" stroke="#6e6e73" stroke-width="1.5"/>
+<text x="972" y="270" font-size="18" font-weight="600" text-anchor="middle" fill="#1d1d1f">5. QA gates, automatic</text>
+<text x="836" y="304" font-size="15" fill="#1d1d1f">Spec</text>
+<text x="836" y="330" font-size="15" fill="#1d1d1f">Black frames</text>
+<text x="836" y="356" font-size="15" fill="#1d1d1f">Frozen frames</text>
+<text x="836" y="382" font-size="15" fill="#1d1d1f">Flash safety</text>
+<text x="1000" y="304" font-size="15" fill="#1d1d1f">Loudness</text>
+<text x="1000" y="330" font-size="15" fill="#1d1d1f">Caption limits</text>
+<text x="1000" y="356" font-size="15" fill="#1d1d1f">Determinism</text>
+<text x="972" y="412" font-size="13" text-anchor="middle" fill="#1d1d1f">A gate that did not run is reported as not run</text>
+<rect x="544" y="288" width="216" height="88" rx="16" fill="#e8e8ed" stroke="#6e6e73" stroke-width="1.5"/>
+<text x="652" y="326" font-size="18" font-weight="600" text-anchor="middle" fill="#1d1d1f">6. Licence gate</text>
+<text x="652" y="352" font-size="15" text-anchor="middle" fill="#1d1d1f">automatic</text>
+<rect x="296" y="288" width="216" height="88" rx="16" fill="#ffffff" stroke="#b84e1f" stroke-width="1.5"/>
+<text x="404" y="326" font-size="18" font-weight="600" text-anchor="middle" fill="#1d1d1f">7. Review room</text>
+<text x="404" y="352" font-size="15" text-anchor="middle" fill="#6e6e73">a person decides</text>
+<rect x="48" y="288" width="216" height="88" rx="16" fill="#ffffff" stroke="#6e6e73" stroke-width="1.5"/>
+<text x="156" y="326" font-size="18" font-weight="600" text-anchor="middle" fill="#1d1d1f">8. Deliver</text>
+<text x="156" y="352" font-size="15" text-anchor="middle" fill="#6e6e73">approved cuts only</text>
+<path d="M270 92 L290 92" fill="none" stroke="#6e6e73" stroke-width="1.5" stroke-linejoin="round"/><path d="M283 97 L290 92 L283 87" fill="none" stroke="#6e6e73" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M518 92 L538 92" fill="none" stroke="#6e6e73" stroke-width="1.5" stroke-linejoin="round"/><path d="M531 97 L538 92 L531 87" fill="none" stroke="#6e6e73" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M766 92 L786 92" fill="none" stroke="#6e6e73" stroke-width="1.5" stroke-linejoin="round"/><path d="M779 97 L786 92 L779 87" fill="none" stroke="#6e6e73" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1014 92 L1080 92 L1080 224" fill="none" stroke="#6e6e73" stroke-width="1.5" stroke-linejoin="round"/><path d="M1075 217 L1080 224 L1085 217" fill="none" stroke="#6e6e73" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M786 332 L766 332" fill="none" stroke="#6e6e73" stroke-width="1.5" stroke-linejoin="round"/><path d="M773 327 L766 332 L773 337" fill="none" stroke="#6e6e73" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M538 332 L518 332" fill="none" stroke="#6e6e73" stroke-width="1.5" stroke-linejoin="round"/><path d="M525 327 L518 332 L525 337" fill="none" stroke="#6e6e73" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M290 332 L270 332" fill="none" stroke="#b84e1f" stroke-width="1.5" stroke-linejoin="round"/><path d="M277 327 L270 332 L277 337" fill="none" stroke="#b84e1f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M404 280 L404 188 L652 188 L652 144" fill="none" stroke="#b84e1f" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="6 5"/><path d="M657 151 L652 144 L647 151" fill="none" stroke="#b84e1f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="280" y="318" font-size="15" text-anchor="middle" fill="#b84e1f">yes</text>
+<text x="418" y="214" font-size="15" fill="#b84e1f">changes: back to compose, then a new cut</text>
+<rect x="48" y="472" width="16" height="16" rx="4" fill="#ffffff" stroke="#b84e1f" stroke-width="1.5"/>
+<text x="74" y="485" font-size="15" fill="#6e6e73">A person decides</text>
+<rect x="224" y="472" width="16" height="16" rx="4" fill="#e8e8ed" stroke="#6e6e73" stroke-width="1.5"/>
+<text x="250" y="485" font-size="15" fill="#6e6e73">Automatic gate, a script decides</text>
+<rect x="500" y="472" width="16" height="16" rx="4" fill="#ffffff" stroke="#6e6e73" stroke-width="1.5"/>
+<text x="526" y="485" font-size="15" fill="#6e6e73">Work step</text>
+<text x="48" y="520" font-size="15" fill="#6e6e73">A decision counts only for the exact file it was made on. Change the video and it has to pass again.</text>
 </svg>

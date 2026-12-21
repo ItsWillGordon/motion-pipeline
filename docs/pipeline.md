@@ -1,6 +1,6 @@
 # The pipeline, stage by stage
 
-Each stage reads files the stage before it wrote. Nothing is kept in a database, so the state of a piece is whatever is in its folder. That also means the files are records, not locks: anyone who can write to the folder can write one. What the tools add is that every QA report and every decision names the SHA-256 of the video it is about, so neither carries over to a changed file.
+Each stage reads files the stage before it wrote. Nothing is kept in a database, so the state of a piece is whatever is in its folder. That also means anyone who can write to the folder can write one of these files. What the tools add is that every QA report and every decision names the SHA-256 of the video it is about, so neither carries over to a changed file.
 
 ```
 clients/<slug>/motion.json          the client's motion tokens
