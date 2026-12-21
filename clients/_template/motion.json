@@ -1,0 +1,27 @@
+{
+  "_about": "Motion tokens for one client. Copy this folder to clients/<slug>/, fill it from the client's own brand material, then have a person approve it. Durations are milliseconds. Distances are a fraction of the frame's short side. The values here are neutral starting points (the easing curves are the CSS named curves). They are defaults, not advice.",
+  "schema": 1,
+  "client": "client-slug",
+  "name": "Client name",
+  "approved": null,
+  "colour": { "ground": "#202020", "light": "#F0F0F0", "accent": "#808080" },
+  "type": {
+    "faces": [
+      { "weight": 400, "local": ["Arial"] },
+      { "weight": 700, "local": ["Arial Bold"] }
+    ]
+  },
+  "duration": { "quick": 150, "base": 300, "slow": 600 },
+  "easing": {
+    "enter": "cubic-bezier(0, 0, 0.58, 1)",
+    "exit": "cubic-bezier(0.42, 0, 1, 1)",
+    "move": "cubic-bezier(0.42, 0, 0.58, 1)",
+    "linear": "linear"
+  },
+  "distance": { "short": 0.02, "long": 0.1 },
+  "stagger": 80,
+  "hold": { "minimum": 1000 },
+  "fps": 30,
+  "styles": ["fade", "slide", "scale"],
+  "a11y": { "flashesPerSecondMax": 3, "reducedMotion": "crossfade" }
+}

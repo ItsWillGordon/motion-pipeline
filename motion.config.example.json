@@ -1,0 +1,4 @@
+{
+  "_about": "Optional shared defaults for a project. Copy to motion.config.json. The author tag does not belong here when the folder is shared: each machine sets its own with tools/config.mjs.",
+  "author": ""
+}

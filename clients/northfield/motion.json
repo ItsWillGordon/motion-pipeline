@@ -1,0 +1,27 @@
+{
+  "_about": "Northfield Studio and its client are fictional. Any resemblance to a real business is a coincidence. Two greys, one accent, fonts that are already on the machine.",
+  "schema": 1,
+  "client": "northfield",
+  "name": "Northfield Studio",
+  "approved": { "by": "demo", "date": "2026-12-21" },
+  "colour": { "ground": "#24272B", "light": "#E6E8EB", "accent": "#D9622B" },
+  "type": {
+    "faces": [
+      { "weight": 400, "local": ["Helvetica Neue", "Arial", "Liberation Sans", "DejaVu Sans"] },
+      { "weight": 700, "local": ["Helvetica Neue Bold", "Arial Bold", "Liberation Sans Bold", "DejaVu Sans Bold"] }
+    ]
+  },
+  "duration": { "quick": 150, "base": 300, "slow": 600 },
+  "easing": {
+    "enter": "cubic-bezier(0, 0, 0.58, 1)",
+    "exit": "cubic-bezier(0.42, 0, 1, 1)",
+    "move": "cubic-bezier(0.42, 0, 0.58, 1)",
+    "linear": "linear"
+  },
+  "distance": { "short": 0.02, "long": 0.1 },
+  "stagger": 80,
+  "hold": { "minimum": 1000 },
+  "fps": 30,
+  "styles": ["fade", "slide", "scale"],
+  "a11y": { "flashesPerSecondMax": 3, "reducedMotion": "crossfade" }
+}
