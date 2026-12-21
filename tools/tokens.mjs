@@ -4,8 +4,8 @@
 //        node tools/tokens.mjs emit <piece-dir>                   write <piece-dir>/tokens.css from the piece's client
 //        node tools/tokens.mjs emit <piece-dir> --check           exit 1 when tokens.css is missing or out of date
 // A composition reads its colours, durations, easings and distances from tokens.css, so it never carries its own numbers.
-import { existsSync, readFileSync, writeFileSync, readdirSync, lstatSync } from "node:fs";
-import { join, resolve, relative, sep } from "node:path";
+import { existsSync, readFileSync, writeFileSync, readdirSync, lstatSync, renameSync, rmSync } from "node:fs";
+import { join, resolve, relative, sep, dirname, basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isStem } from "./lib/naming.mjs";
 import { projectRoot } from "./config.mjs";
@@ -130,11 +130,24 @@ export function fontProblems(html, cssTexts = []) {
 export function compositionFiles(pieceDir, dir = pieceDir, out = []) {
   for (const name of readdirSync(dir).sort()) {
     if (name.startsWith(".") || (dir === pieceDir && ["renders", "deliver", "handoff", "versions", "node_modules"].includes(name))) continue;
-    const p = join(dir, name), st = lstatSync(p);
+    const p = join(dir, name);
+    let st; try { st = lstatSync(p); } catch (e) { if (e.code === "ENOENT") continue; throw e; }   // gone since it was listed
     if (st.isDirectory()) compositionFiles(pieceDir, p, out);
     else if (st.isFile() && /\.html?$/i.test(name)) out.push(relative(pieceDir, p).split(sep).join("/"));
   }
   return out;
+}
+
+// Replace a file in one step: write a temporary file beside it, then rename it over the old one. Two cuts started
+// at the same moment both rewrite these files, and with a plain write one of them could read the other's file
+// while it was empty or half written. With a rename a reader sees the whole old file or the whole new one.
+// The temporary file is hidden and ends in .tmp. It exists for an instant, so anything that lists the piece folder
+// has to skip it or cope with it being gone a moment later (see isReplaceTemp).
+export const isReplaceTemp = name => /^\..+\.tmp$/.test(name);
+function replaceFile(path, text) {
+  const tmp = join(dirname(path), `.${basename(path)}.${process.pid}.${Date.now().toString(36)}.tmp`);
+  try { writeFileSync(tmp, text, { flag: "wx" }); renameSync(tmp, path); }
+  catch (e) { rmSync(tmp, { force: true }); throw e; }
 }
 
 // Write tokens.css and the font block of every composition. With check = true nothing is written and the
@@ -142,7 +155,7 @@ export function compositionFiles(pieceDir, dir = pieceDir, out = []) {
 export function emitTokens(pieceDir, tokens, check = false) {
   const stale = [], put = (rel, text) => {
     const p = join(pieceDir, rel), same = existsSync(p) && readFileSync(p, "utf8") === text;
-    if (!same) { stale.push(rel); if (!check) writeFileSync(p, text); }
+    if (!same) { stale.push(rel); if (!check) replaceFile(p, text); }
   };
   put("tokens.css", tokensCss(tokens));
   for (const rel of compositionFiles(pieceDir)) put(rel, inlineFonts(readFileSync(join(pieceDir, rel), "utf8"), tokens));

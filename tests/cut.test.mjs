@@ -98,18 +98,35 @@ test("the renderer runs on a copy, with update checks and telemetry turned off",
   assert.ok(!JSON.parse(readFileSync(`${record}.render.json`, "utf8")).args.includes("--quiet"));
 });
 
+test("the working copy leaves out build output and another cut's temporary file", { skip: NEEDS_FFMPEG }, async t => {
+  const { root, piece } = project(t), record = join(tempDir(t), "run");
+  mkdirSync(join(piece, "renders")); mkdirSync(join(piece, "versions")); mkdirSync(join(piece, "assets"));
+  writeFileSync(join(piece, ".index.html.4242.abc.tmp"), "half written by another cut");
+  await cut({ piece, root, env: env({ FAKE_RECORD: record }), log: quiet });
+  assert.deepEqual(JSON.parse(readFileSync(record + ".check.json", "utf8")).files, ["assets", "index.html", "piece.json", "tokens.css"]);
+});
+
 test("a run killed in the middle of a render leaves index.html exactly as it was", { skip: NEEDS_FFMPEG }, async t => {
   const { root, piece } = project(t), started = join(tempDir(t), "started");
   const html = '<!doctype html><html><head><title>two</title></head><body>\n<div id="intro" data-composition-id="intro" data-composition-src="a.html"></div>\n<div id="outro" data-composition-id="outro" data-composition-src="b.html"></div>\n</body></html>\n';
   writeFileSync(join(piece, "index.html"), html);
   spawnSync(process.execPath, [join(REPO, "tools/tokens.mjs"), "emit", piece], { cwd: root, env: env() });
   const before = readFileSync(join(piece, "index.html"), "utf8");
-  const child = spawn(process.execPath, [join(REPO, "tools/cut.mjs"), piece, "outro"], { cwd: root, env: env({ FAKE_STALL: "20000", FAKE_STARTED: started }), stdio: "ignore" });
-  for (let i = 0; i < 200 && !existsSync(started); i++) await new Promise(r => setTimeout(r, 50));
-  assert.ok(existsSync(started), "the render never started");
-  assert.equal(readFileSync(join(piece, "index.html"), "utf8"), before, "index.html changed while rendering");
-  child.kill("SIGKILL");
-  await new Promise(r => child.on("close", r));
+  // detached puts the cut and the renderer it starts in their own process group, so both can be killed together.
+  const child = spawn(process.execPath, [join(REPO, "tools/cut.mjs"), piece, "outro"], { cwd: root, env: env({ FAKE_STALL: "600000", FAKE_STARTED: started }), stdio: "ignore", detached: true });
+  const closed = new Promise(r => child.on("close", r));
+  let exited = false; closed.then(() => { exited = true; });
+  // This waits for another process to get as far as its render, which is wall-clock by nature. On a loaded machine
+  // starting node three times can take many seconds, so the limit is two minutes, and the wait ends at once if the
+  // cut exits early. The stand-in renderer then stalls until it is killed, so the kill always arrives mid-render.
+  for (const until = Date.now() + 120000; !existsSync(started) && !exited && Date.now() < until;) await new Promise(r => setTimeout(r, 50));
+  const reached = existsSync(started), work = reached ? readFileSync(started, "utf8") : null;
+  const during = readFileSync(join(piece, "index.html"), "utf8");
+  try { process.kill(-child.pid, "SIGKILL"); } catch { child.kill("SIGKILL"); }
+  await closed;
+  if (work && work.includes("motion-cut-")) rmSync(work, { recursive: true, force: true });   // the killed run cannot tidy up after itself
+  assert.ok(reached, "the render never started");
+  assert.equal(during, before, "index.html changed while rendering");
   assert.equal(readFileSync(join(piece, "index.html"), "utf8"), before);
   assert.doesNotMatch(before, /data-hidden/);
 });

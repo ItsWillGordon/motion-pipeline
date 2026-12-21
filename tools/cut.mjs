@@ -16,7 +16,7 @@ import { join, resolve, basename, relative } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { loadConfig, projectRoot } from "./config.mjs";
-import { loadPiece, emitTokens, fontProblems, compositionFiles } from "./tokens.mjs";
+import { loadPiece, emitTokens, fontProblems, compositionFiles, isReplaceTemp } from "./tokens.mjs";
 import { cutBase, showOnly, sheetLayout, buildManifest, isStem } from "./lib/naming.mjs";
 import { claimVersion } from "./lib/versions.mjs";
 import { FFMPEG, LOCAL_ONLY, run, probe, sha256File } from "./lib/ff.mjs";
@@ -109,7 +109,8 @@ export async function cut({ piece: pieceArg, scene = "main", changes = "", draft
   const work = mkdtempSync(join(tmpdir(), "motion-cut-"));
   const hf = args => spawnSync(renderer.cmd, [...renderer.pre, ...args], { cwd: work, env: { ...env, ...RENDERER_ENV }, encoding: "utf8", timeout: RENDER_TIMEOUT_MS, maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"] });
   try {
-    cpSync(piece, work, { recursive: true, filter: src => !(relative(piece, src).split(/[\\/]/)[0] !== "" && NOT_COPIED.has(relative(piece, src).split(/[\\/]/)[0])) });
+    // Build output is not copied, and neither is the temporary file another cut may be writing at this moment.
+    cpSync(piece, work, { recursive: true, filter: src => { const rel = relative(piece, src).split(/[\\/]/); return !NOT_COPIED.has(rel[0]) && !isReplaceTemp(rel.at(-1)); } });
     if (shown.hosts.length > 1) writeFileSync(join(work, "index.html"), shown.html);
 
     const chk = hf(["check", "--json"]);

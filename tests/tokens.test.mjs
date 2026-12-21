@@ -1,9 +1,9 @@
 // Motion tokens: validation, the generated tokens.css and the demo piece staying in step with its client.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { validateTokens, validEasing, tokensCss, loadPiece, STYLE_SLOT, fontBlock, inlineFonts, fontProblems, emitTokens } from "../tools/tokens.mjs";
+import { validateTokens, validEasing, tokensCss, loadPiece, STYLE_SLOT, fontBlock, inlineFonts, fontProblems, emitTokens, compositionFiles, isReplaceTemp } from "../tools/tokens.mjs";
 import { REPO, demoProject, writeJson } from "./helpers.mjs";
 
 const read = p => JSON.parse(readFileSync(join(REPO, p), "utf8"));
@@ -130,6 +130,28 @@ test("the demo composition uses tokens for its colours and loads nothing from th
   assert.doesNotMatch(html.replace(/<!--[\s\S]*?-->/g, ""), /#[0-9A-Fa-f]{6}\b/);
   assert.doesNotMatch(html, /https?:\/\//);
   assert.doesNotMatch(html, /Date\.now|Math\.random|setTimeout|setInterval|requestAnimationFrame/);
+});
+
+test("tokens.css and the composition are replaced in one step, never written in place", t => {
+  // Two cuts started together both rewrite these files. Written in place, one cut could read the other's file while
+  // it was empty. A rename gives the file a new inode, which is what this checks; an in-place write keeps the old one.
+  const root = demoProject(t), piece = join(root, "pieces/northfield-logo-sting");
+  const { tokens } = loadPiece(piece, root);
+  const inode = f => statSync(join(piece, f)).ino, before = { css: inode("tokens.css"), html: inode("index.html") };
+  tokens.colour.accent = "#445566"; tokens.type.faces = [{ weight: 400, local: ["Arial"] }];
+  assert.deepEqual(emitTokens(piece, tokens), ["tokens.css", "index.html"]);
+  assert.notEqual(inode("tokens.css"), before.css);
+  assert.notEqual(inode("index.html"), before.html);
+  assert.deepEqual(readdirSync(piece).filter(f => f.endsWith(".tmp")), []);
+});
+
+test("another cut's temporary file is never taken for a composition", t => {
+  const root = demoProject(t), piece = join(root, "pieces/northfield-logo-sting");
+  writeFileSync(join(piece, ".index.html.123.abc.tmp"), "half");
+  assert.deepEqual(compositionFiles(piece), ["index.html"]);
+  assert.equal(isReplaceTemp(".index.html.123.abc.tmp"), true);
+  assert.equal(isReplaceTemp("index.html"), false);
+  assert.equal(isReplaceTemp("notes.tmp"), false);
 });
 
 test("a piece with a missing or mismatched client is refused", t => {

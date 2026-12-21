@@ -37,6 +37,9 @@ export function demoProject(t) {
 }
 
 // An environment that never reads this machine's own settings.
-export const cleanEnv = (extra = {}) => ({ PATH: process.env.PATH, HOME: process.env.HOME, MOTION_CONFIG: join(tmpdir(), "motion-no-such-settings.json"), ...extra });
+// The settings path is different for every test process and sits in a folder that is never created, so no other
+// test file, earlier run or other project on the machine can ever put a file there.
+const NO_SETTINGS = join(tmpdir(), `motion-no-settings-${process.pid}-${Date.now().toString(36)}`, "settings.json");
+export const cleanEnv = (extra = {}) => ({ PATH: process.env.PATH, HOME: process.env.HOME, MOTION_CONFIG: NO_SETTINGS, ...extra });
 
 export const writeJson = (path, value) => writeFileSync(path, JSON.stringify(value, null, 2) + "\n");

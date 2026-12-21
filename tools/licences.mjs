@@ -43,7 +43,7 @@ function walk(root, dir = root, out = { files: [], problems: [] }) {
   for (const name of readdirSync(dir).sort()) {
     const p = join(dir, name), rel = relative(root, p).split(sep).join("/");
     if (dir === root && BUILD_DIRS.has(name)) continue;
-    const st = lstatSync(p);
+    let st; try { st = lstatSync(p); } catch (e) { if (e.code === "ENOENT") continue; throw e; }   // gone since it was listed
     if (st.isSymbolicLink()) { out.problems.push(`${rel} is a symbolic link`); continue; }
     if (name.startsWith(".")) { out.problems.push(`${rel} is a hidden file`); continue; }
     if (st.isDirectory()) walk(root, p, out);
