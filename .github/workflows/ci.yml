@@ -1,0 +1,20 @@
+# Runs the tests on every push. Read-only token, no secrets.
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The runner image ships Node. ffmpeg comes from the distribution's package.
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: node --version && ffmpeg -version | head -n 1
+      - run: node --test tests/*.test.mjs
