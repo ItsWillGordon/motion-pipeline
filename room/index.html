@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review room</title>
+<!-- A static page. It reads room/data.js (written by tools/room.mjs build), plays the cuts from disk and exports a
+     decision as a small JSON file. It loads nothing from the network and sends nothing anywhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file: blob:; media-src 'self' file: blob:; base-uri 'none'; form-action 'none'">
+<style>
+  :root { --ground: #F4F5F6; --panel: #FFFFFF; --ink: #24272B; --soft: #5E646B; --line: #D5D8DC; --accent: #B84E1F; --ok: #24272B; --bad: #B84E1F; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ground: #1B1D20; --panel: #24272B; --ink: #E6E8EB; --soft: #A3A9B0; --line: #3A3F45; --accent: #E88552; --ok: #E6E8EB; --bad: #E88552; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ground); color: var(--ink); font: 15px/1.45 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  header { padding: 14px 20px; border-bottom: 1px solid var(--line); display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap; }
+  header h1 { font-size: 17px; margin: 0; }
+  header span { color: var(--soft); font-size: 13px; }
+  main { display: grid; grid-template-columns: 280px minmax(0, 1fr); min-height: calc(100vh - 52px); }
+  nav { border-right: 1px solid var(--line); padding: 10px; }
+  nav button { display: block; width: 100%; text-align: left; background: none; border: 1px solid transparent; border-radius: 8px; padding: 9px 10px; margin-bottom: 4px; color: inherit; font: inherit; cursor: pointer; }
+  nav button[aria-current="true"] { background: var(--panel); border-color: var(--line); }
+  nav button small { display: block; color: var(--soft); }
+  section { padding: 18px 20px 40px; max-width: 1100px; }
+  video { width: 100%; background: #000; border-radius: 8px; display: block; }
+  .bar { display: flex; gap: 8px; align-items: center; margin: 10px 0 18px; flex-wrap: wrap; }
+  .bar button, .decide button, .noteform button { font: inherit; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+  .bar button:focus-visible, .decide button:focus-visible, .noteform button:focus-visible, nav button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button[disabled] { opacity: 0.45; cursor: not-allowed; }
+  .time { font-variant-numeric: tabular-nums; color: var(--soft); min-width: 150px; }
+  h2 { font-size: 15px; margin: 22px 0 8px; }
+  .badge { display: inline-block; padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; font-size: 12px; margin-left: 6px; }
+  .pass { color: var(--ok); } .fail { color: var(--bad); font-weight: 600; } .notrun { color: var(--soft); }
+  table { border-collapse: collapse; width: 100%; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  th { font-weight: 600; font-size: 13px; color: var(--soft); }
+  .problems { border-left: 3px solid var(--bad); padding: 6px 12px; background: var(--panel); margin: 10px 0; }
+  .problems li { margin-left: 16px; }
+  .noteform { display: flex; gap: 8px; margin: 8px 0; flex-wrap: wrap; }
+  input[type="text"] { flex: 1; min-width: 180px; font: inherit; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+  ol.notes { list-style: none; padding: 0; margin: 0; }
+  ol.notes li { display: flex; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+  ol.notes li button { font: inherit; background: none; border: 0; color: var(--accent); cursor: pointer; padding: 0; font-variant-numeric: tabular-nums; }
+  ol.notes li span { flex: 1; overflow-wrap: anywhere; }
+  .decide { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .decide .approve { border-color: var(--accent); }
+  img.sheet { width: 100%; border-radius: 8px; border: 1px solid var(--line); }
+  .hint { color: var(--soft); font-size: 13px; }
+  .empty { padding: 40px 20px; color: var(--soft); }
+  @media (max-width: 760px) { main { grid-template-columns: 1fr; } nav { border-right: 0; border-bottom: 1px solid var(--line); } }
+</style>
+</head>
+<body>
+<header><h1>Review room</h1><span id="summary"></span></header>
+<main>
+  <nav id="list" aria-label="Cuts"></nav>
+  <section id="detail"></section>
+</main>
+<script src="data.js"></script>
+<script>
+(function () {
+  "use strict";
+  var data = window.ROOM_DATA && Array.isArray(window.ROOM_DATA.cuts) ? window.ROOM_DATA.cuts : [];
+  var list = document.getElementById("list"), detail = document.getElementById("detail");
+  var current = null, notes = [];
+
+  // Every string from data.js goes in as text, never as markup.
+  function el(tag, attrs, children) {
+    var node = document.createElement(tag);
+    for (var k in attrs || {}) {
+      if (k === "text") node.textContent = attrs[k];
+      else if (k === "on") { for (var e in attrs.on) node.addEventListener(e, attrs.on[e]); }
+      else node.setAttribute(k, attrs[k]);
+    }
+    for (var c of children || []) { if (c) node.appendChild(c); }
+    return node;
+  }
+  function clock(t) { var m = Math.floor(t / 60), s = t - m * 60; return String(m).padStart(2, "0") + ":" + s.toFixed(2).padStart(5, "0"); }
+  function label(cut) { return cut.piece + " v" + String(cut.version).padStart(3, "0"); }
+  function store(key, value) { try { if (value === undefined) return JSON.parse(localStorage.getItem(key)); localStorage.setItem(key, JSON.stringify(value)); } catch (e) { return null; } }
+  function resultClass(r) { return r === "pass" || r === "PASS" ? "pass" : r === "fail" || r === "FAIL" ? "fail" : "notrun"; }
+
+  document.getElementById("summary").textContent = data.length ? data.length + (data.length === 1 ? " cut" : " cuts") + ", read from disk" : "";
+
+  function renderList() {
+    list.replaceChildren();
+    data.map(function (cut) {
+      var state = cut.review ? (cut.review.decision === "approved" ? "approved by " + cut.review.by : "changes asked by " + cut.review.by) : (cut.qa ? "QA " + cut.qa.verdict + ", waiting for a decision" : "QA not run");
+      list.appendChild(el("button", { type: "button", "aria-current": String(cut === current), on: { click: function () { show(cut); } } }, [
+        el("strong", { text: label(cut) }), el("small", { text: cut.author + " · " + state })
+      ]));
+    });
+  }
+
+  function show(cut) {
+    current = cut;
+    notes = (cut.review && cut.review.notes) || store("room-notes-" + cut.base) || [];
+    renderList();
+    var video = el("video", { src: cut.video, poster: cut.poster, controls: "", preload: "metadata", playsinline: "" });
+    var time = el("span", { class: "time", text: "00:00.00 / " + clock(cut.duration || 0) });
+    var frame = 1 / (cut.fps || 30);
+    video.addEventListener("timeupdate", function () { time.textContent = clock(video.currentTime) + " / " + clock(cut.duration || video.duration || 0); });
+    function step(by) { video.pause(); video.currentTime = Math.max(0, Math.min((video.duration || cut.duration) - frame / 2, video.currentTime + by)); }
+
+    var blocked = cut.draft || !cut.qa || cut.qa.verdict !== "PASS" || !cut.licences.ok || !cut.fileMatches;
+    var changed = cut.qa && cut.qa.options ? Object.keys(cut.qa.options).map(function (k) { return "--" + k + " " + cut.qa.options[k]; }) : [];
+    var noteList = el("ol", { class: "notes" });
+    function renderNotes() {
+      noteList.replaceChildren();
+      notes.sort(function (a, b) { return a.t - b.t; }).map(function (n, i) {
+        noteList.appendChild(el("li", {}, [
+          el("button", { type: "button", text: clock(n.t), title: "Jump to this time", on: { click: function () { video.currentTime = n.t; } } }),
+          el("span", { text: n.text }),
+          cut.review ? null : el("button", { type: "button", text: "remove", on: { click: function () { notes.splice(i, 1); store("room-notes-" + cut.base, notes); renderNotes(); } } })
+        ]));
+      });
+      if (!notes.length) noteList.appendChild(el("li", {}, [el("span", { class: "hint", text: "No notes yet." })]));
+    }
+    var noteInput = el("input", { type: "text", maxlength: "2000", placeholder: "Note at the current time", "aria-label": "Note at the current time" });
+    var noteForm = el("div", { class: "noteform" }, []);
+    function addNote() {
+      var text = noteInput.value.trim(); if (!text) return;
+      notes.push({ t: Math.round(video.currentTime * 1000) / 1000, text: text });
+      store("room-notes-" + cut.base, notes); noteInput.value = ""; renderNotes();
+    }
+    noteInput.addEventListener("keydown", function (e) { if (e.key === "Enter") addNote(); });
+    noteForm.appendChild(noteInput); noteForm.appendChild(el("button", { type: "button", text: "Add note", on: { click: addNote } }));
+
+    var who = el("input", { type: "text", maxlength: "80", placeholder: "Your name", "aria-label": "Your name", value: store("room-name") || "" });
+    function decide(decision) {
+      var by = who.value.trim();
+      if (!by) { who.focus(); return; }
+      store("room-name", by);
+      var review = { schema: 1, cut: cut.base, sha256: cut.sha256, decision: decision, by: by, decidedAt: new Date().toISOString(), notes: notes };
+      var link = el("a", { href: URL.createObjectURL(new Blob([JSON.stringify(review, null, 2) + "\n"], { type: "application/json" })), download: cut.base + ".review.json" });
+      document.body.appendChild(link); link.click(); link.remove();
+      said.textContent = "Saved " + cut.base + ".review.json to your downloads. File it with: node tools/room.mjs record <that file>";
+    }
+    var said = el("p", { class: "hint", text: cut.review ? "Recorded: " + cut.review.decision + " by " + cut.review.by + " on " + cut.review.decidedAt.slice(0, 10) + "." : (cut.draft ? "This is a draft cut. It can be given notes, and it can never be approved." : blocked ? "Approve is off until QA passes on this exact file and the licence gate passes." : "Your decision is saved as a small file. Nothing is sent.") });
+    var approve = el("button", { type: "button", class: "approve", text: "Approve this cut", on: { click: function () { decide("approved"); } } });
+    if (blocked) approve.setAttribute("disabled", "");
+
+    var qaRows = cut.qa ? cut.qa.gates.map(function (g) {
+      return el("tr", {}, [el("td", { text: g.name }), el("td", { class: resultClass(g.result), text: g.result }), el("td", { text: g.measured })]);
+    }) : [];
+
+    var parts = [
+      el("h2", { text: label(cut) }, []),
+      el("p", { class: "hint", text: cut.specs + " · cut by " + cut.author + (cut.changes ? " · " + cut.changes : "") + (cut.draft ? " · draft tokens" : "") }),
+      video,
+      el("div", { class: "bar" }, [
+        el("button", { type: "button", text: "Back one frame", on: { click: function () { step(-frame); } } }),
+        el("button", { type: "button", text: "Forward one frame", on: { click: function () { step(frame); } } }),
+        time
+      ]),
+      cut.problems && cut.problems.length ? el("div", { class: "problems" }, [el("strong", { text: "Before this cut can be delivered" }), el("ul", {}, cut.problems.map(function (p) { return el("li", { text: p }); }))]) : null,
+      el("h2", { text: "Automatic gates" }, [cut.qa ? el("span", { class: "badge " + resultClass(cut.qa.verdict), text: cut.qa.verdict }) : null]),
+      cut.qa ? el("table", {}, [el("thead", {}, [el("tr", {}, [el("th", { text: "Gate" }), el("th", { text: "Result" }), el("th", { text: "Measured" })])]), el("tbody", {}, qaRows)])
+             : el("p", { class: "hint", text: "QA has not been run on this file. From the repository folder run: node skills/motion-qa/scripts/qa.mjs <video> --write, then node tools/room.mjs build." }),
+      changed.length ? el("div", { class: "problems" }, [el("strong", { text: "This QA run did not use the default limits" }), el("ul", {}, changed.map(function (c) { return el("li", { text: c }); }))]) : null,
+      cut.qa ? el("p", { class: "hint", text: "Not checked by a machine, so yours to judge: " + cut.qa.notChecked + "." }) : null,
+      el("h2", { text: "Licences" }, [el("span", { class: "badge " + (cut.licences.ok ? "pass" : "fail"), text: cut.licences.ok ? "pass" : "fail" })]),
+      cut.licences.ok ? null : el("ul", {}, cut.licences.problems.map(function (p) { return el("li", { text: p }); })),
+      el("h2", { text: "Notes" }), cut.review ? null : noteForm, noteList,
+      el("h2", { text: "Decision" }),
+      cut.review ? null : el("div", { class: "decide" }, [who, approve, el("button", { type: "button", text: "Ask for changes", on: { click: function () { decide("changes"); } } })]),
+      said,
+      el("h2", { text: "Contact sheet" }), el("img", { class: "sheet", src: cut.sheet, alt: "Frames from the whole cut, in order" })
+    ];
+    detail.replaceChildren.apply(detail, parts.filter(Boolean));
+    renderNotes();
+  }
+
+  if (!data.length) detail.appendChild(el("p", { class: "empty", text: "No cuts yet. From the repository folder, cut a piece with node tools/cut.mjs, run QA with --write, then run node tools/room.mjs build and reload." }));
+  else show(data[0]);
+  renderList();
+})();
+</script>
+</body>
+</html>
