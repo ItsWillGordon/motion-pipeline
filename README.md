@@ -94,6 +94,8 @@ Clone this repository and work inside the clone, where the tools, the client tem
 /plugin install motion-pipeline@itswillgordon
 ```
 
+I have not run these two commands against a live Claude Code install, so treat the marketplace name as unverified. The tools and the QA gates work from a plain clone either way.
+
 Rendering needs [HyperFrames](https://github.com/heygen-com/hyperframes), an open-source HTML to video tool from HeyGen under the Apache-2.0 licence. It is not included here, and this project is not affiliated with HeyGen, HyperFrames or Anthropic. `tools/cut.mjs` runs `npx --yes hyperframes@0.9.9`, which downloads it from npm the first time, and HyperFrames downloads a headless Chrome on its first render. It needs Node 22.
 
 1. `node tools/doctor.mjs` checks the machine without installing anything.
